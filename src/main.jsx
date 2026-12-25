@@ -15,11 +15,19 @@ const POINTS = [
   { name:"Karus felo tepe", kind:"DISPATCH", x:1045, y:1080, min:6, px:.700, py:.770 },
   { name:"Sağ çit at", kind:"AT", x:1039, y:1100, min:9, px:.820, py:.695 }
 ];
+const BOWL_POINTS = [
+  "Human bahçe pride",
+  "Human giriş pride",
+  "Sol çit pride",
+  "Sağ çit pride",
+  "Karus bahçe pride",
+  "Karus giriş pride"
+];
 const MONU = { px:.465, py:.435 };
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = SUPABASE_URL && SUPABASE_ANON ? createClient(SUPABASE_URL, SUPABASE_ANON) : null;
-const freshState = () => Object.fromEntries(POINTS.map(p => [p.name, null]));
+const freshState = () => Object.fromEntries([...POINTS.map(p => p.name), ...BOWL_POINTS].map(name => [name, null]));
 const fmt = n => { const s=Math.max(0,Math.ceil(n)); return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; };
 const validRoom = s => /^[A-Z0-9-]{4,24}$/.test(s);
 
@@ -27,6 +35,7 @@ function App(){
   const [roomInput,setRoomInput] = useState("");
   const [room,setRoom] = useState("");
   const [mode,setMode] = useState("map");
+  const [bowlMode,setBowlMode] = useState(false);
   const [mute,setMute] = useState(false);
   const [voiceVolume,setVoiceVolume] = useState(() => {
     const saved=Number(localStorage.getItem("saha-voice-volume"));
@@ -113,13 +122,14 @@ function App(){
   useEffect(()=>{
     if(!room) return;
     const next={...stateRef.current}; let changed=false;
-    for(const p of POINTS){
-      const end=next[p.name];
-      if(end && end<=now){next[p.name]=null;lastWarnRef.current[p.name]=null;changed=true;}
-      const remain=next[p.name] ? Math.ceil((next[p.name]-now)/1000) : null;
-      if(remain!==null && remain>0 && remain<=20 && lastWarnRef.current[p.name]!==next[p.name]){
-        lastWarnRef.current[p.name]=next[p.name];
-        if(!mute) speak(p.name,p.kind,voiceVolume);
+    for(const name of [...POINTS.map(p=>p.name), ...BOWL_POINTS]){
+      const end=next[name];
+      if(end && end<=now){next[name]=null;lastWarnRef.current[name]=null;changed=true;}
+      const remain=next[name] ? Math.ceil((next[name]-now)/1000) : null;
+      const point=POINTS.find(p=>p.name===name);
+      if(point && remain!==null && remain>0 && remain<=20 && lastWarnRef.current[name]!==next[name]){
+        lastWarnRef.current[name]=next[name];
+        if(!mute) speak(name,point.kind,voiceVolume);
       }
     }
     if(changed) save(next);
@@ -164,6 +174,13 @@ function App(){
     return()=>window.removeEventListener("keydown",onKeyDown);
   },[room, mute]);
 
+  const startBowlTimer = name => {
+    playKeyTone(voiceVolume);
+    const next={...stateRef.current,[name]:Date.now()+5*60000};
+    lastWarnRef.current[name]=null;
+    save(next);
+  };
+
   const resetAll=()=>{lastWarnRef.current={};save(freshState());};
   const leave=()=>{setRoom("");setState(freshState());localStorage.removeItem("saha-room");setStatus("");};
 
@@ -180,6 +197,11 @@ function App(){
       <div className="title">SAHA SÜRE TAKİP</div>
       <div className="legend"><span className="at-dot"/> AT <span className="dispatch-mark">|</span> DISPATCH</div>
       <div className="top-actions">
+        <button
+          className={bowlMode ? "quiet selected" : "quiet"}
+          onClick={()=>setBowlMode(v=>!v)}
+          style={{whiteSpace:"nowrap"}}
+        >Bowl Bf Takip</button>
         <label className="check"><input type="checkbox" checked={darkMode} onChange={e=>setDarkMode(e.target.checked)}/> Dark Mode</label>
         <label className="check"><input type="checkbox" checked={mute} onChange={e=>setMute(e.target.checked)}/> Sesli komutu kapat</label>
         <label className="check" style={{display:"inline-flex",alignItems:"center",gap:6}}>
@@ -192,7 +214,19 @@ function App(){
       </div>
     </header>
     <div className="roombar"><span>Oda: <b>{room}</b></span><span className="status">{status}</span><button onClick={()=>{navigator.clipboard?.writeText(room);setStatus("Oda kodu kopyalandı");}}>Kodu kopyala</button><button onClick={leave}>Odadan çık</button></div>
-    {mode==="map" ? <section className="map-area">
+    {bowlMode ? <section className="list-area">
+      <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:12,maxWidth:900,margin:"18px auto",padding:12}}>
+        {BOWL_POINTS.map(name=>{
+          const end=state[name];
+          const remain=end?Math.max(0,Math.ceil((end-now)/1000)):5*60;
+          return <div key={name} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:8,minHeight:132,padding:14,borderRadius:9,background:darkMode?"#1d2b33":"#ffffff",border:darkMode?"1px solid #344650":"1px solid #d5dde2",color:darkMode?"#edf4f7":"#17232b",boxShadow:"0 2px 7px rgba(0,0,0,.12)"}}>
+            <b style={{fontSize:16,textAlign:"center"}}>{name}</b>
+            <strong style={{fontSize:27,fontVariantNumeric:"tabular-nums",color:remain<=60&&end?"#e05b52":darkMode?"#f1f6f8":"#17232b"}}>{fmt(remain)}</strong>
+            <button className="cut-btn at" onClick={()=>startBowlTimer(name)}>KESTİM</button>
+          </div>;
+        })}
+      </div>
+    </section> : mode==="map" ? <section className="map-area">
       <div className="map-canvas">
         <div className="map-grid"/>
         <div className="map-water water-a"/><div className="map-water water-b"/>
