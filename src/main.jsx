@@ -214,7 +214,7 @@ function App(){
       </div>
     </header>
     <div className="roombar"><span>Oda: <b>{room}</b></span><span className="status">{status}</span><button onClick={()=>{navigator.clipboard?.writeText(room);setStatus("Oda kodu kopyalandı");}}>Kodu kopyala</button><button onClick={leave}>Odadan çık</button></div>
-    {bowlMode ? <section className="list-area">
+    {bowlMode ? <section className="list-area" style={{width:"100vw",maxWidth:"100vw",marginLeft:"calc(50% - 50vw)",marginRight:"calc(50% - 50vw)",paddingLeft:0,paddingRight:0,boxSizing:"border-box"}}>
       <div style={{position:"relative",width:"100%",maxWidth:"none",height:"min(82vh,620px)",minHeight:540,margin:"12px auto",boxSizing:"border-box"}}>
         {BOWL_POINTS.map(name=>{
           const end=state[name];
