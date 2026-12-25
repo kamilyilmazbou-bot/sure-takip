@@ -215,25 +215,25 @@ function App(){
     </header>
     <div className="roombar"><span>Oda: <b>{room}</b></span><span className="status">{status}</span><button onClick={()=>{navigator.clipboard?.writeText(room);setStatus("Oda kodu kopyalandı");}}>Kodu kopyala</button><button onClick={leave}>Odadan çık</button></div>
     {bowlMode ? <section className="list-area">
-      <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gridTemplateRows:"repeat(3,minmax(145px,1fr))",gap:14,width:"100%",maxWidth:1120,minHeight:500,margin:"18px auto",padding:16,boxSizing:"border-box",alignItems:"center"}}>
+      <div style={{position:"relative",width:"100%",maxWidth:1120,height:"min(70vh,560px)",minHeight:520,margin:"12px auto",boxSizing:"border-box"}}>
         {BOWL_POINTS.map(name=>{
           const end=state[name];
           const remain=end?Math.max(0,Math.ceil((end-now)/1000)):5*60;
           const placement = {
-            "Human bahçe pride":{gridColumn:1,gridRow:1},
-            "Human giriş pride":{gridColumn:3,gridRow:1},
-            "Sol çit pride":{gridColumn:1,gridRow:2},
-            "Sağ çit pride":{gridColumn:3,gridRow:2},
-            "Karus giriş pride":{gridColumn:1,gridRow:3},
-            "Karus bahçe pride":{gridColumn:3,gridRow:3}
+            "Human bahçe pride":{left:"39%",top:"0%"},
+            "Human giriş pride":{left:"68%",top:"0%"},
+            "Sol çit pride":{left:"12%",top:"35%"},
+            "Sağ çit pride":{left:"84%",top:"35%"},
+            "Karus giriş pride":{left:"26%",top:"70%"},
+            "Karus bahçe pride":{left:"68%",top:"70%"}
           }[name];
-          return <div key={name} style={{...placement,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:8,minHeight:132,padding:14,borderRadius:9,background:darkMode?"#1d2b33":"#ffffff",border:darkMode?"1px solid #344650":"1px solid #d5dde2",color:darkMode?"#edf4f7":"#17232b",boxShadow:"0 2px 7px rgba(0,0,0,.12)",boxSizing:"border-box"}}>
+          return <div key={name} style={{position:"absolute",...placement,transform:"translateX(-50%)",width:"min(228px,24%)",minWidth:170,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:8,minHeight:132,padding:14,borderRadius:9,background:darkMode?"#1d2b33":"#ffffff",border:darkMode?"1px solid #344650":"1px solid #d5dde2",color:darkMode?"#edf4f7":"#17232b",boxShadow:"0 2px 7px rgba(0,0,0,.12)",boxSizing:"border-box"}}>
             <b style={{fontSize:16,textAlign:"center"}}>{name}</b>
             <strong style={{fontSize:27,fontVariantNumeric:"tabular-nums",color:remain<=60&&end?"#e05b52":darkMode?"#f1f6f8":"#17232b"}}>{fmt(remain)}</strong>
             <button className="cut-btn at" onClick={()=>startBowlTimer(name)}>KESTİM</button>
           </div>;
         })}
-        <div style={{gridColumn:2,gridRow:2,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,fontWeight:900,color:darkMode?"#edf4f7":"#17232b",textAlign:"center"}}>Monument</div>
+        <div style={{position:"absolute",left:"44%",top:"43%",transform:"translate(-50%,-50%)",fontSize:22,fontWeight:900,color:darkMode?"#edf4f7":"#17232b",textAlign:"center",whiteSpace:"nowrap"}}>Monument</div>
       </div>
     </section> : mode==="map" ? <section className="map-area">
       <div className="map-canvas">
